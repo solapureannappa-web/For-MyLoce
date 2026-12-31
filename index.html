@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rohini, my 2027</title>
+<meta name="claude:search" content="A romantic New Year 2027 wish for Rohini from Shree. Hold a heart, open lanterns of love notes, answer a question and watch her name form in stars with a letter.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kalam&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#120c35,#4a1f5c 60%,#c2587a);color:#ffeedd;font:1.1rem Kalam,cursive;text-align:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;height:100%}
+h1{font:400 clamp(2.8rem,13vw,5rem) 'Great Vibes',cursive;margin:0;padding:24px 12px 0}
+p{margin:8px 0;padding:0 18px}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff}
+.pill{border:0;border-radius:99px;padding:10px 26px;background:#ffc86b;color:#35123a;margin:6px}
+#heart{position:absolute;left:50%;top:52%;translate:-50% -50%;font-size:8rem;background:none;border:0;color:#ff6f91;text-shadow:0 0 40px #ff6f91;user-select:none;-webkit-user-select:none;transition:scale 1.6s}
+#heart.on{scale:1.6}
+.lan{position:absolute;width:80px;height:100px;border:0;padding:5px;border-radius:45% 45% 22% 22%;background:radial-gradient(circle at 50% 80%,#fff0b0,#ff9d42 70%,#e4632f);box-shadow:0 0 30px #ffae4a;color:#7a1f3d;font-size:2rem;transition:top 3s ease-out}
+.lan img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#ask,#box{display:none}
+#ask{position:absolute;inset:auto 0 8%}
+#box{position:fixed;inset:0;place-items:center;background:#0c0828bb;padding:20px;z-index:2}
+.card{background:#fff1e2;color:#45163c;border-radius:8px;padding:20px;max-width:340px;max-height:80%;overflow:auto}
+.card img{max-width:100%;max-height:45vh}
+</style></head><body>
+<canvas id="sky"></canvas>
+<main id="stage">
+<h1 id="title">Rohini</h1>
+<p id="hint">Shree has something for you. Press and hold the heart.</p>
+<p id="count"></p>
+<button id="heart" aria-label="Hold the heart">♥</button>
+<div id="ask"><p>Will you walk into 2027 with me?</p><button class="pill" id="yes">Yes, always</button><button class="pill" id="no">No</button></div>
+</main>
+<div id="box"><div class="card"><div id="content"></div><button class="pill" id="close">Close</button></div></div>
+<script>
+// Add photos here: src:"data or file name"
+const NOTES=[
+ {src:"",text:"Your smile makes an ordinary day feel special."},
+ {src:"",text:"With you, even silence is comfortable."},
+ {src:"",text:"You are my favourite person to tell everything."},
+ {src:"",text:"Even our little fights end with me choosing you."},
+ {src:"",text:"Every plan I make for tomorrow has you in it."}];
+const LETTER="My dearest Rohini,<br><br>Thank you for being my calm, my laughter and my home. This year I want to hold your hand a little tighter, listen a little better and make you smile every day.<br><br>Happy New Year, my love.<br><br>Forever yours,<br>Shree";
+const $=id=>document.getElementById(id);
+let after=null;
+function show(h,fn){after=fn;$('content').innerHTML=h;$('box').style.display='grid'}
+$('close').onclick=()=>{$('box').style.display='none';after&&after();after=null};
+function tick(){const s=Math.floor((new Date(2027,0,1)-Date.now())/1000);
+ $('count').textContent=s>0?`${s/3600|0}h ${s/60%60|0}m ${s%60}s until our 2027`:"Happy New Year, my love"}
+tick();setInterval(tick,1000);
+const heart=$('heart');let timer;
+const stop=()=>{clearTimeout(timer);heart.classList.remove('on')};
+heart.onpointerdown=()=>{heart.classList.add('on');timer=setTimeout(start,1500)};
+heart.onpointerup=heart.onpointerleave=heart.onpointercancel=stop;
+heart.onclick=e=>{if(e.detail==0)start()};
+heart.oncontextmenu=e=>e.preventDefault();
+function start(){
+ heart.remove();$('hint').textContent="Open each lantern, my love.";
+ const seen=new Set();
+ NOTES.forEach((n,i)=>{
+  const b=document.createElement('button');b.className='lan';b.setAttribute('aria-label','Lantern '+(i+1));
+  b.innerHTML=n.src?`<img src="${n.src}" alt="">`:'♥';
+  b.style.left=`calc(${[25,75,50,25,75][i]}% - 40px)`;b.style.top='105%';
+  $('stage').append(b);
+  setTimeout(()=>b.style.top=[40,40,55,70,70][i]+'%',100+i*300);
+  b.onclick=()=>{seen.add(i);b.style.opacity=.5;
+   show((n.src?`<img src="${n.src}" alt="">`:'')+`<p>${n.text}</p>`,()=>{
+    if(seen.size==NOTES.length){document.querySelectorAll('.lan').forEach(l=>l.remove());$('hint').textContent="One last question.";$('ask').style.display='block'}})}
+ })
+}
+let dodge=0;
+$('no').onclick=()=>{const t=["Are you sure?","Think again","Okay, yes"];
+ if(dodge<3)$('no').textContent=t[dodge++];else $('yes').click()};
+const c=$('sky'),x=c.getContext('2d');let stars=[],petals=[];
+function size(){c.width=innerWidth;c.height=innerHeight}size();onresize=size;
+$('yes').onclick=()=>{
+ $('ask').style.display='none';$('title').textContent='Happy New Year';$('hint').textContent='';
+ const o=document.createElement('canvas');o.width=c.width;o.height=200;const g=o.getContext('2d');
+ g.font=`${Math.min(c.width*.3,150)}px 'Great Vibes',cursive`;g.textAlign='center';g.fillText('Rohini',c.width/2,140);
+ const d=g.getImageData(0,0,o.width,200).data;
+ for(let y=0;y<200;y+=4)for(let a=0;a<o.width;a+=4)if(d[(y*o.width+a)*4+3]>128)stars.push({x:Math.random()*c.width,y:Math.random()*c.height,a,b:y+c.height*.35});
+ for(let i=0;i<60;i++)petals.push({x:Math.random()*c.width,y:-Math.random()*c.height,v:1+Math.random()});
+ const btn=document.createElement('button');btn.className='pill';btn.textContent='Read my letter';
+ btn.style.cssText='position:absolute;left:50%;bottom:10%;translate:-50%;white-space:nowrap';
+ btn.onclick=()=>show(`<p>${LETTER}</p>`);$('stage').append(btn)};
+(function loop(){
+ x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';
+ for(let i=0;i<60;i++)x.fillRect(i*137%c.width,i*89%(c.height*.7),2,2);
+ x.fillStyle='#ffe6a8';for(const s of stars){s.x+=(s.a-s.x)*.03;s.y+=(s.b-s.y)*.03;x.fillRect(s.x,s.y,3,3)}
+ x.fillStyle='#ff8fab';x.font='18px serif';for(const p of petals){p.y=p.y>c.height?-20:p.y+p.v;x.fillText('♥',p.x+Math.sin(p.y/40)*15,p.y)}
+ requestAnimationFrame(loop)})();
+</script></body></html>
